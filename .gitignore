@@ -10,3 +10,10 @@ wheels/
 .venv
 
 .env
+
+# Raw datasets
+data/raw/
+
+# Processed datasets
+data/processed/
+

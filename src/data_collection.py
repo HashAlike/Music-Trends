@@ -57,7 +57,6 @@ def check_file(path):
 
 
 
-
 def data_loader(path, delimiter= None):
     file_type= check_file(path)
     if file_type== "CSV File":
@@ -71,3 +70,30 @@ def data_loader(path, delimiter= None):
         df= pd.read_csv(path, sep="\t")
 
     return df
+
+
+def find_files(folder_path):
+
+    files = []
+
+    folder = Path(folder_path)
+
+
+    for item in folder.iterdir():
+        
+
+        if item.name == ".ipynb_checkpoints":
+            continue
+
+        if item.is_file():
+            extension= item.suffix.lower()
+            if extension in [".csv",".tsv",".json"]:
+                files.append(item)
+
+
+        elif item.is_dir():
+            files.extend(find_files(item))
+
+    return files
+
+

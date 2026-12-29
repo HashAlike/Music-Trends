@@ -2,9 +2,8 @@ import os
 import requests
 import time
 import pandas as pd
+from pathlib import Path
 from dotenv import load_dotenv
-from src.data_cleaning import clean_track_info
-from src.data_cleaning import clean_tracks
 from googleapiclient.discovery import build
 
 
@@ -42,3 +41,33 @@ def search_videos(term,max_results):
     ytb_df= pd.DataFrame(ytb_list)
 
     return ytb_df
+
+
+def check_file(path):
+    extension = Path(path).suffix.lower()
+
+    if extension == ".csv":
+        return "CSV File"
+    elif extension == ".json":
+        return "JSON File"
+    elif extension == ".tsv":
+        return "TSV File"
+    else:
+        raise ValueError("Unknown File Type")
+
+
+
+
+def data_loader(path, delimiter= None):
+    file_type= check_file(path)
+    if file_type== "CSV File":
+        if delimiter is None:
+            df = pd.read_csv(path, sep=None, engine="python")
+        else: 
+            df= pd.read_csv(path, sep=delimiter)
+    elif file_type== "JSON File":
+        df= pd.read_json(path)
+    elif file_type== "TSV File":
+        df= pd.read_csv(path, sep="\t")
+
+    return df

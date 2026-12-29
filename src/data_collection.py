@@ -97,3 +97,17 @@ def find_files(folder_path):
     return files
 
 
+def batch_loader(folder_path):
+
+    data_frames= {}
+
+    all_path= find_files(folder_path)
+
+    for i in all_path:
+        df= data_loader(i)
+
+        data_frames[i.stem] = df
+
+    return data_frames
+
+

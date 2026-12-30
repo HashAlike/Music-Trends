@@ -16,6 +16,7 @@ YTB_URL= "https://www.googleapis.com/youtube/v3/search"
 youtube = build("youtube", "v3", developerKey=YTB_KEY)
 
 
+
 def search_videos(term,max_results):
     request = youtube.search().list(
         part = "snippet",
@@ -43,6 +44,9 @@ def search_videos(term,max_results):
     return ytb_df
 
 
+
+
+
 def check_file(path):
     extension = Path(path).suffix.lower()
 
@@ -54,6 +58,7 @@ def check_file(path):
         return "TSV File"
     else:
         raise ValueError("Unknown File Type")
+
 
 
 
@@ -97,17 +102,48 @@ def find_files(folder_path):
     return files
 
 
-def batch_loader(folder_path):
+def classify_files(paths, root_path):
 
-    data_frames= {}
+    result = {}
 
-    all_path= find_files(folder_path)
+    for path in paths:
 
-    for i in all_path:
-        df= data_loader(i)
+        relative_path = path.relative_to(root_path)
+        current = result
 
-        data_frames[i.stem] = df
+        for folder in relative_path.parts[:-1]:
+            current = current.setdefault(folder, {})
+
+        current[relative_path.name] = path
+
+    return result
+
+
+
+
+
+def batch_loader(classify_paths, wanted_folder_path, root_path):
+
+    data_frames = {}
+
+    for key, value in classify_paths[wanted_folder_path].items():
+
+        if isinstance(value, Path):
+            df = data_loader(value)
+
+            relative_path = value.relative_to(root_path)
+            data_frames[str(relative_path)] = df
+
+        elif isinstance(value, dict):
+            data_frames.update(
+                batch_loader(
+                    {key: value},
+                    key,
+                    root_path
+                )
+            )
 
     return data_frames
+
 
 
